@@ -38,7 +38,13 @@ docker compose up -d
 - RabbitMQ Management UI: http://localhost:15672 (user/pass: `guest` / `guest`).
 - PostgreSQL: `localhost:5432`, database `order_system`.
 
-### Bước 2: Chạy 3 service local ở 3 cửa sổ terminal
+### Bước 2: Áp dụng EF Core migration (tùy chọn — API cũng tự migrate khi khởi động)
+```powershell
+dotnet tool restore
+dotnet ef database update --project src/BuildingBlocks/OrderSystem.Infrastructure --startup-project src/OrderService.Api
+```
+
+### Bước 3: Chạy 3 service local ở 3 cửa sổ terminal
 ```powershell
 # Terminal 1 - NotificationService (cổng 5104)
 dotnet run --project src/NotificationService/NotificationService.csproj
@@ -51,7 +57,7 @@ dotnet run --project src/OrderService.Api/OrderService.Api.csproj
 ```
 Mở trình duyệt tại: http://localhost:5101
 
-### Bước 3: Chạy kiểm thử tự động (không cần Docker)
+### Bước 4: Chạy kiểm thử tự động (không cần Docker)
 ```powershell
 dotnet test
 ```
