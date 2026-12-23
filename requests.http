@@ -1,0 +1,54 @@
+@api = http://localhost:5101
+
+### 1. Health check API
+GET {{api}}/health
+
+### 2. Lấy cấu hình client & Notification Hub
+GET {{api}}/api/config
+
+### 3. Tạo đơn hàng hợp lệ (Completed)
+# @name createOrder
+POST {{api}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Nguyễn Thành Long",
+  "shippingAddress": "Quyết Thắng, TP. Thái Nguyên",
+  "note": "Đơn hàng kiểm thử luồng chuẩn",
+  "items": [
+    { "productName": "Bàn phím cơ K8", "quantity": 1, "unitPrice": 1450000 },
+    { "productName": "Chuột không dây", "quantity": 2, "unitPrice": 350000 }
+  ]
+}
+
+### 4. Thí nghiệm lỗi tạm thời (Retry lần 1 -> Completed ở lần 2)
+POST {{api}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Khách Test [transient]",
+  "shippingAddress": "ICTU, Thái Nguyên",
+  "note": "Kiểm thử cơ chế tự động retry",
+  "items": [
+    { "productName": "Tai nghe kiểm âm", "quantity": 1, "unitPrice": 890000 }
+  ]
+}
+
+### 5. Thí nghiệm lỗi nghiệp vụ (Failed -> Dead-Letter Queue)
+POST {{api}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Khách Test [fail]",
+  "shippingAddress": "ICTU, Thái Nguyên",
+  "note": "Kiểm thử chuyển vào order.processing.dlq",
+  "items": [
+    { "productName": "Router WiFi 6", "quantity": 1, "unitPrice": 1200000 }
+  ]
+}
+
+### 6. Danh sách đơn hàng
+GET {{api}}/api/orders
+
+### 7. Chi tiết đơn hàng vừa tạo
+GET {{api}}/api/orders/{{createOrder.response.body.$.id}}
