@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đề tài 01 - Hệ thống xử lý đơn hàng phân tán</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">CNTT K23C · Phát triển ứng dụng phân tán · Đề tài 01</p>
+      <h1>Hệ thống xử lý đơn hàng &amp; thông báo trạng thái phân tán</h1>
+      <p class="subtitle">Sinh viên: <strong>Nguyễn Thành Long</strong> (<code>DTC245200171</code>) · GVHD: TS. Dương Thu Mây</p>
+    </div>
+    <div class="status-group">
+      <span id="signalr-status" class="pill pill-warn">SignalR: Đang kết nối...</span>
+      <button id="refresh-btn" class="btn btn-secondary" type="button">Làm mới danh sách</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <h2>Tạo đơn hàng mới</h2>
+      <div class="presets">
+        <button type="button" class="btn btn-chip" data-preset="normal">Mẫu đơn hợp lệ</button>
+        <button type="button" class="btn btn-chip" data-preset="transient">Thí nghiệm [transient] (Retry)</button>
+        <button type="button" class="btn btn-chip" data-preset="fail">Thí nghiệm [fail] (DLQ)</button>
+      </div>
+
+      <form id="order-form">
+        <label>
+          Tên khách hàng
+          <input id="customer-name" type="text" required placeholder="VD: Nguyễn Văn A (hoặc thêm [fail] / [transient])" />
+        </label>
+        <label>
+          Địa chỉ giao hàng
+          <input id="shipping-address" type="text" required placeholder="VD: TP. Thái Nguyên" />
+        </label>
+        <label>
+          Ghi chú
+          <input id="order-note" type="text" placeholder="Ghi chú đơn hàng (tùy chọn)" />
+        </label>
+
+        <div class="items-header">
+          <span>Sản phẩm</span>
+          <button id="add-item-btn" type="button" class="btn btn-secondary btn-sm">+ Thêm dòng</button>
+        </div>
+        <div id="items-container"></div>
+
+        <button class="btn btn-primary" type="submit">Gửi đơn hàng</button>
+        <p id="form-feedback" class="feedback" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Danh sách đơn hàng realtime</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã đơn</th>
+              <th>Khách hàng</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Retry</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Chi tiết &amp; lịch sử chuyển trạng thái</h2>
+      <div id="order-detail" class="empty-state">Chọn một đơn hàng trong bảng để xem chi tiết vòng đời xử lý.</div>
+    </section>
+
+    <section class="card">
+      <h2>Nhật ký sự kiện SignalR</h2>
+      <ul id="event-log" class="event-log"></ul>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
